@@ -166,7 +166,7 @@ export function ForceGraph({
           </marker>
         </defs>
         <g transform={`translate(${cx}, ${cy})`}>
-          {sim.l.map((e, i) => {
+          {linksRef.current.map((e, i) => {
             const a = e.source as GNode;
             const b = e.target as GNode;
             if (typeof a !== "object" || typeof b !== "object") return null;
@@ -199,7 +199,7 @@ export function ForceGraph({
         </g>
       </svg>
 
-      {sim.n.map((node) => {
+      {nodesRef.current.map((node) => {
         const hi = selected === node.id;
         const linked = connectedSet.has(node.id);
         const dim = selected && !hi && !linked;
