@@ -92,7 +92,7 @@ export function ForceGraph({
     return () => ro.disconnect();
   }, [sim, height]);
 
-  useEffect(() => () => sim.s.stop(), [sim]);
+  useEffect(() => () => { sim.s.stop(); }, [sim]);
 
   // pointer drag
   function onPointerDown(e: React.PointerEvent, node: GNode) {
