@@ -52,14 +52,18 @@ export function ForceGraph({
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 800, h: height });
-  const [, force] = useState(0); // re-render trigger
+  const [tick, setTick] = useState(0);
   const dragRef = useRef<{ id: string; pointerId: number } | null>(null);
+  const nodesRef = useRef<GNode[]>([]);
+  const linksRef = useRef<GLink[]>([]);
   const simRef = useRef<Simulation<GNode, GLink> | null>(null);
 
-  // clone nodes/links so d3 can mutate
-  const sim = useMemo(() => {
+  // Build simulation in an effect (avoids state updates during render)
+  useEffect(() => {
     const n: GNode[] = nodes.map((d) => ({ ...d }));
     const l: GLink[] = links.map((d) => ({ ...d }));
+    nodesRef.current = n;
+    linksRef.current = l;
     const s = forceSimulation<GNode>(n)
       .force(
         "link",
@@ -68,22 +72,23 @@ export function ForceGraph({
           .distance((e) => {
             const a = e.source as GNode;
             const b = e.target as GNode;
-            // User <-> Rule: shorter, keeps hub tight; Rule <-> Unit/Source: longer for spread
             if (a.type === "User" || b.type === "User") return 130;
-            return 160;
+            return 170;
           })
           .strength(0.7),
       )
-      .force("charge", forceManyBody().strength(-600))
-      .force("collide", forceCollide(58))
+      .force("charge", forceManyBody().strength(-650))
+      .force("collide", forceCollide(60))
       .force("x", forceX(0).strength(0.06))
       .force("y", forceY(0).strength(0.06))
       .alpha(1)
-      .alphaDecay(0.022);
+      .alphaDecay(0.022)
+      .on("tick", () => setTick((t) => (t + 1) % 100000));
     simRef.current = s;
-    s.on("tick", () => force((x) => (x + 1) % 1000));
-    return { s, n, l };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setTick((t) => t + 1);
+    return () => {
+      s.stop();
+    };
   }, [nodes, links]);
 
   useEffect(() => {
@@ -92,11 +97,12 @@ export function ForceGraph({
     const ro = new ResizeObserver(() => {
       const r = el.getBoundingClientRect();
       setSize({ w: r.width, h: height });
-      sim.s.force("center", forceCenter(0, 0)).alpha(0.4).restart();
+      simRef.current?.force("center", forceCenter(0, 0)).alpha(0.4).restart();
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [sim, height]);
+  }, [height]);
+
 
   useEffect(() => () => { sim.s.stop(); }, [sim]);
 
