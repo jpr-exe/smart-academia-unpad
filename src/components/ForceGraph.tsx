@@ -65,15 +65,21 @@ export function ForceGraph({
         "link",
         forceLink<GNode, GLink>(l)
           .id((d) => d.id)
-          .distance(110)
-          .strength(0.6),
+          .distance((e) => {
+            const a = e.source as GNode;
+            const b = e.target as GNode;
+            // User <-> Rule: shorter, keeps hub tight; Rule <-> Unit/Source: longer for spread
+            if (a.type === "User" || b.type === "User") return 130;
+            return 160;
+          })
+          .strength(0.7),
       )
-      .force("charge", forceManyBody().strength(-380))
-      .force("collide", forceCollide(46))
-      .force("x", forceX(0).strength(0.04))
-      .force("y", forceY(0).strength(0.04))
+      .force("charge", forceManyBody().strength(-600))
+      .force("collide", forceCollide(58))
+      .force("x", forceX(0).strength(0.06))
+      .force("y", forceY(0).strength(0.06))
       .alpha(1)
-      .alphaDecay(0.025);
+      .alphaDecay(0.022);
     simRef.current = s;
     s.on("tick", () => force((x) => (x + 1) % 1000));
     return { s, n, l };
