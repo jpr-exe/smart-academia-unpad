@@ -103,20 +103,17 @@ export function ForceGraph({
     return () => ro.disconnect();
   }, [height]);
 
-
-  useEffect(() => () => { sim.s.stop(); }, [sim]);
-
   // pointer drag
   function onPointerDown(e: React.PointerEvent, node: GNode) {
     (e.target as Element).setPointerCapture(e.pointerId);
     dragRef.current = { id: node.id, pointerId: e.pointerId };
-    sim.s.alphaTarget(0.3).restart();
+    simRef.current?.alphaTarget(0.3).restart();
     node.fx = node.x;
     node.fy = node.y;
   }
   function onPointerMove(e: React.PointerEvent) {
     if (!dragRef.current) return;
-    const node = sim.n.find((d) => d.id === dragRef.current!.id);
+    const node = nodesRef.current.find((d) => d.id === dragRef.current!.id);
     if (!node) return;
     const rect = wrapRef.current!.getBoundingClientRect();
     node.fx = e.clientX - rect.left - rect.width / 2;
@@ -124,29 +121,31 @@ export function ForceGraph({
   }
   function onPointerUp() {
     if (!dragRef.current) return;
-    const node = sim.n.find((d) => d.id === dragRef.current!.id);
+    const node = nodesRef.current.find((d) => d.id === dragRef.current!.id);
     if (node) {
       node.fx = null;
       node.fy = null;
     }
-    sim.s.alphaTarget(0);
+    simRef.current?.alphaTarget(0);
     dragRef.current = null;
   }
 
   const cx = size.w / 2;
   const cy = size.h / 2;
+  void tick; // re-render on every simulation tick
 
   const connectedSet = useMemo(() => {
     if (!selected) return new Set<string>();
     const s = new Set<string>();
-    sim.l.forEach((e) => {
+    linksRef.current.forEach((e) => {
       const a = typeof e.source === "string" ? e.source : (e.source as GNode).id;
       const b = typeof e.target === "string" ? e.target : (e.target as GNode).id;
       if (a === selected) s.add(b);
       if (b === selected) s.add(a);
     });
     return s;
-  }, [selected, sim.l]);
+  }, [selected, tick]);
+
 
   return (
     <div
