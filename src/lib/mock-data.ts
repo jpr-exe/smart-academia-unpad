@@ -145,46 +145,77 @@ export const categories = [
   { name: "Academic Status", short: "Status", count: 6, icon: "ShieldCheck", color: "knowledge" },
 ];
 
-export const sources = [
+export type SourceDoc = {
+  title: string;
+  type: string;
+  coverage: string[];
+  rulesCount: number;
+  updated: string;
+  status: string;
+  url: string;
+  publisher: string;
+};
+
+export const sources: SourceDoc[] = [
   {
-    title: "Pedoman Akademik Fakultas",
-    type: "Academic Handbook",
-    coverage: ["KRS", "Thesis", "Academic Leave", "Exams"],
-    rulesCount: 34,
-    updated: "12 Mar 2025",
-    status: "Active",
-  },
-  {
-    title: "Kalender Akademik",
-    type: "Academic Calendar",
-    coverage: ["KRS deadline", "Exam period", "Payment schedule"],
-    rulesCount: 18,
-    updated: "02 Feb 2025",
-    status: "Active",
-  },
-  {
-    title: "Surat Edaran Pembayaran UKT",
-    type: "Circular Letter",
-    coverage: ["UKT payment", "Late payment", "KRS access"],
-    rulesCount: 12,
-    updated: "18 Jan 2025",
-    status: "Active",
-  },
-  {
-    title: "FAQ Layanan Akademik",
-    type: "FAQ",
-    coverage: ["Legalization", "Transcripts", "Administration"],
-    rulesCount: 20,
-    updated: "05 Apr 2025",
-    status: "Active",
-  },
-  {
-    title: "Panduan Beasiswa",
+    title: "Pedoman Penyusunan dan Penulisan Tesis Unpad 2025",
     type: "Guide Document",
-    coverage: ["Scholarship requirements", "Documents"],
-    rulesCount: 10,
-    updated: "20 Feb 2025",
-    status: "Active",
+    coverage: ["Tesis", "Pembimbing", "Sidang", "Persyaratan akademik"],
+    rulesCount: 34,
+    updated: "Mar 2025",
+    status: "Berlaku",
+    url: "https://pasca.unpad.ac.id/wp-content/uploads/2026/03/PEDOMAN-TESIS-UNPAD-2026.pdf",
+    publisher: "Sekolah Pascasarjana Unpad",
+  },
+  {
+    title: "Kalender Kegiatan Akademik Unpad 2024/2025",
+    type: "Academic Calendar",
+    coverage: ["KRS", "Perkuliahan", "UAS/UTS", "Pembayaran UKT"],
+    rulesCount: 18,
+    updated: "2024",
+    status: "Berlaku",
+    url: "https://www.unpad.ac.id/pengumuman/kalender-kegiatan-akademik-unpad-tahun-akademik-2024-2025/",
+    publisher: "Universitas Padjadjaran",
+  },
+  {
+    title: "Kalender Akademik Unpad 2025/2026",
+    type: "Academic Calendar",
+    coverage: ["Semester Ganjil", "Semester Genap", "Wisuda"],
+    rulesCount: 18,
+    updated: "Jun 2025",
+    status: "Berlaku",
+    url: "https://www.unpad.ac.id/pengumuman/kalender-kegiatan-akademik-universitas-padjadjaran-tahun-akademik-2025-2026/",
+    publisher: "Universitas Padjadjaran",
+  },
+  {
+    title: "Pedoman Akademik FISIP Unpad",
+    type: "Academic Handbook",
+    coverage: ["Kurikulum", "Skripsi", "Cuti", "Ujian"],
+    rulesCount: 30,
+    updated: "2013/2014",
+    status: "Berlaku",
+    url: "https://www.unpad.ac.id/wp-content/uploads/2012/07/FISIP.pdf",
+    publisher: "FISIP Unpad",
+  },
+  {
+    title: "Pedoman Penyelenggaraan Pendidikan FMIPA Unpad",
+    type: "Academic Handbook",
+    coverage: ["KRS", "Mata kuliah", "Sidang", "Persyaratan kelulusan"],
+    rulesCount: 26,
+    updated: "2013/2014",
+    status: "Berlaku",
+    url: "https://www.unpad.ac.id/wp-content/uploads/2012/07/FMIPA.pdf",
+    publisher: "FMIPA Unpad",
+  },
+  {
+    title: "Pedoman Akademik Fakultas Ilmu Budaya Unpad",
+    type: "Academic Handbook",
+    coverage: ["Pendidikan", "KRS", "Tugas Akhir"],
+    rulesCount: 22,
+    updated: "2013/2014",
+    status: "Berlaku",
+    url: "https://www.unpad.ac.id/wp-content/uploads/2012/07/FIB.pdf",
+    publisher: "FIB Unpad",
   },
 ];
 
