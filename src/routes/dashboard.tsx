@@ -59,35 +59,39 @@ function Dashboard() {
               <span className="text-xs text-muted-foreground">last 7 days</span>
             </div>
             <div className="mt-4 h-64">
-              <ResponsiveContainer>
-                <LineChart data={weeklyActivity}>
-                  <defs>
-                    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stopColor="#2563EB" />
-                      <stop offset="100%" stopColor="#10B981" />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="day" stroke="var(--muted-foreground)" fontSize={11} />
-                  <YAxis stroke="var(--muted-foreground)" fontSize={11} />
-                  <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
-                  <Line type="monotone" dataKey="queries" stroke="url(#line)" strokeWidth={3} dot={{ r: 4, fill: "#2563EB" }} activeDot={{ r: 6 }} />
-                </LineChart>
-              </ResponsiveContainer>
+              <ClientOnly fallback={<ChartSkeleton />}>
+                <ResponsiveContainer>
+                  <LineChart data={weeklyActivity}>
+                    <defs>
+                      <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stopColor="#2563EB" />
+                        <stop offset="100%" stopColor="#10B981" />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <XAxis dataKey="day" stroke="var(--muted-foreground)" fontSize={11} />
+                    <YAxis stroke="var(--muted-foreground)" fontSize={11} />
+                    <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
+                    <Line type="monotone" dataKey="queries" stroke="url(#line)" strokeWidth={3} dot={{ r: 4, fill: "#2563EB" }} activeDot={{ r: 6 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </ClientOnly>
             </div>
           </motion.div>
 
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="rounded-2xl border border-border bg-card p-5">
             <h3 className="font-bold text-sm">Policy Category Distribution</h3>
             <div className="mt-4 h-64">
-              <ResponsiveContainer>
-                <PieChart>
-                  <Pie data={categoryDistribution} dataKey="value" innerRadius={45} outerRadius={80} paddingAngle={2}>
-                    {categoryDistribution.map((_, i) => <Cell key={i} fill={colors[i % colors.length]} />)}
-                  </Pie>
-                  <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
-                </PieChart>
-              </ResponsiveContainer>
+              <ClientOnly fallback={<ChartSkeleton />}>
+                <ResponsiveContainer>
+                  <PieChart>
+                    <Pie data={categoryDistribution} dataKey="value" innerRadius={45} outerRadius={80} paddingAngle={2}>
+                      {categoryDistribution.map((_, i) => <Cell key={i} fill={colors[i % colors.length]} />)}
+                    </Pie>
+                    <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </ClientOnly>
             </div>
             <div className="mt-2 grid grid-cols-2 gap-1 text-[10px]">
               {categoryDistribution.map((c, i) => (
@@ -103,15 +107,17 @@ function Dashboard() {
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-border bg-card p-5">
           <h3 className="font-bold text-sm">Intent Detection Summary</h3>
           <div className="mt-4 h-56">
-            <ResponsiveContainer>
-              <BarChart data={intentSummary}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis dataKey="intent" stroke="var(--muted-foreground)" fontSize={11} />
-                <YAxis stroke="var(--muted-foreground)" fontSize={11} />
-                <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
-                <Bar dataKey="count" fill="#2563EB" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <ClientOnly fallback={<ChartSkeleton />}>
+              <ResponsiveContainer>
+                <BarChart data={intentSummary}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="intent" stroke="var(--muted-foreground)" fontSize={11} />
+                  <YAxis stroke="var(--muted-foreground)" fontSize={11} />
+                  <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
+                  <Bar dataKey="count" fill="#2563EB" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ClientOnly>
           </div>
         </motion.div>
 
