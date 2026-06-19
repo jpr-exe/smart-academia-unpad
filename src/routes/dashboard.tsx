@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
+import { ClientOnly } from "@/components/ClientOnly";
 import { motion } from "framer-motion";
 import {
   Database, MessageCircle, FileText, Code2, CircleCheck, ShieldCheck,
@@ -10,6 +11,8 @@ import {
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, BarChart, Bar, PieChart, Pie, Cell, CartesianGrid,
 } from "recharts";
+
+const ChartSkeleton = () => <div className="h-full w-full animate-pulse rounded-lg bg-muted/40" />;
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — SAPA" }] }),
