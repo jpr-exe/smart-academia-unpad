@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
-import { useState, useMemo } from "react";
-import { motion } from "framer-motion";
+import { useMemo, useState } from "react";
 import { graphNodes, graphEdges } from "@/lib/mock-data";
-import { Search, RotateCcw, X, Network } from "lucide-react";
+import { Search, RotateCcw, X, Network, Info } from "lucide-react";
+import { ClientOnly } from "@/components/ClientOnly";
+import { ForceGraph, type GLink, type GNode } from "@/components/ForceGraph";
 
 export const Route = createFileRoute("/graph")({
   head: () => ({ meta: [{ title: "Knowledge Graph Explorer — SAPA" }] }),
@@ -12,45 +13,37 @@ export const Route = createFileRoute("/graph")({
 
 const typeColors: Record<string, string> = {
   Rule: "var(--semantic)",
-  Requirement: "var(--knowledge)",
   Unit: "var(--academic)",
   Source: "var(--navy)",
   User: "var(--warning)",
-  Deadline: "var(--warning)",
 };
 
-const categories = ["All", "Rule", "Unit", "Source", "User"];
+const categories = ["All", "Rule", "Unit", "Source", "User"] as const;
 
 function GraphPage() {
   const [selected, setSelected] = useState<string | null>("Skripsi");
-  const [hover, setHover] = useState<string | null>(null);
-  const [filter, setFilter] = useState("All");
+  const [filter, setFilter] = useState<(typeof categories)[number]>("All");
   const [search, setSearch] = useState("");
 
-  const visibleNodes = useMemo(() => {
-    return graphNodes.filter((n) => {
+  const { nodes, links } = useMemo(() => {
+    const visible = graphNodes.filter((n) => {
       if (filter !== "All" && n.type !== filter) return false;
       if (search && !n.id.toLowerCase().includes(search.toLowerCase())) return false;
       return true;
     });
+    const visibleIds = new Set(visible.map((n) => n.id));
+    const nodes: GNode[] = visible.map((n) => ({ id: n.id, type: n.type }));
+    const links: GLink[] = graphEdges
+      .filter((e) => visibleIds.has(e.from) && visibleIds.has(e.to))
+      .map((e) => ({ source: e.from, target: e.to, label: e.label }));
+    return { nodes, links };
   }, [filter, search]);
-
-  const connectedSet = useMemo(() => {
-    const target = hover || selected;
-    if (!target) return new Set<string>();
-    const s = new Set<string>();
-    graphEdges.forEach((e) => {
-      if (e.from === target) s.add(e.to);
-      if (e.to === target) s.add(e.from);
-    });
-    return s;
-  }, [hover, selected]);
 
   const selectedNode = graphNodes.find((n) => n.id === selected);
   const selectedRelations = graphEdges.filter((e) => e.from === selected || e.to === selected);
 
   return (
-    <AppShell title="Knowledge Graph Explorer" subtitle="Explore how academic rules, requirements, units, and sources connect">
+    <AppShell title="Knowledge Graph Explorer" subtitle="Force-directed view of rules, units, and sources">
       <div className="grid lg:grid-cols-[1fr_320px] gap-4">
         <div className="space-y-3">
           {/* Toolbar */}
@@ -64,7 +57,7 @@ function GraphPage() {
                 className="flex-1 py-1.5 bg-transparent text-sm outline-none"
               />
             </div>
-            <div className="flex gap-1.5">
+            <div className="flex gap-1.5 flex-wrap">
               {categories.map((c) => (
                 <button
                   key={c}
@@ -85,71 +78,28 @@ function GraphPage() {
             </button>
           </div>
 
-          {/* Graph */}
-          <div className="relative h-[560px] rounded-2xl border border-border bg-card overflow-hidden dot-bg">
-            <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 100">
-              {graphEdges.map((e, i) => {
-                const a = graphNodes.find((n) => n.id === e.from);
-                const b = graphNodes.find((n) => n.id === e.to);
-                if (!a || !b) return null;
-                const target = hover || selected;
-                const highlight = target && (e.from === target || e.to === target);
-                return (
-                  <line
-                    key={i}
-                    x1={a.x} y1={a.y} x2={b.x} y2={b.y}
-                    stroke={highlight ? "var(--semantic)" : "var(--border)"}
-                    strokeWidth={highlight ? 0.35 : 0.15}
-                    opacity={target && !highlight ? 0.2 : 0.8}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                );
-              })}
-            </svg>
+          {/* Force-directed graph */}
+          <ClientOnly fallback={<div className="h-[560px] rounded-2xl border border-border bg-card animate-pulse" />}>
+            <ForceGraph
+              nodes={nodes}
+              links={links}
+              selected={selected}
+              onSelect={setSelected}
+              height={560}
+            />
+          </ClientOnly>
 
-            {visibleNodes.map((n) => {
-              const target = hover || selected;
-              const isTarget = target === n.id;
-              const isConnected = connectedSet.has(n.id);
-              const dim = target && !isTarget && !isConnected;
-              return (
-                <motion.button
-                  key={n.id}
-                  initial={{ opacity: 0, scale: 0.6 }}
-                  animate={{ opacity: dim ? 0.3 : 1, scale: 1 }}
-                  whileHover={{ scale: 1.1 }}
-                  onClick={() => setSelected(n.id)}
-                  onMouseEnter={() => setHover(n.id)}
-                  onMouseLeave={() => setHover(null)}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 group"
-                  style={{ left: `${n.x}%`, top: `${n.y}%` }}
-                >
-                  <div
-                    className={`grid place-items-center rounded-full border-2 font-bold text-[10px] sm:text-[11px] px-3 py-2 whitespace-nowrap transition ${
-                      isTarget ? "ring-4 ring-semantic/30" : ""
-                    }`}
-                    style={{
-                      background: "var(--card)",
-                      borderColor: typeColors[n.type],
-                      color: typeColors[n.type],
-                      boxShadow: isTarget ? "var(--shadow-glow)" : "var(--shadow-card)",
-                    }}
-                  >
-                    {n.id}
-                  </div>
-                </motion.button>
-              );
-            })}
-          </div>
-
-          {/* Legend */}
-          <div className="flex flex-wrap gap-3 text-xs">
-            {Object.entries(typeColors).filter(([k]) => ["Rule", "Unit", "Source", "User"].includes(k)).map(([k, v]) => (
+          {/* Legend & hint */}
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            {Object.entries(typeColors).map(([k, v]) => (
               <div key={k} className="flex items-center gap-1.5">
                 <span className="h-3 w-3 rounded-full border-2" style={{ borderColor: v }} />
                 <span className="text-muted-foreground">{k}</span>
               </div>
             ))}
+            <span className="ml-auto inline-flex items-center gap-1 text-muted-foreground">
+              <Info size={12} /> Drag node untuk reposisi · klik untuk inspect
+            </span>
           </div>
         </div>
 
@@ -164,7 +114,13 @@ function GraphPage() {
                 </div>
                 <button onClick={() => setSelected(null)} className="grid h-7 w-7 place-items-center rounded-md hover:bg-accent"><X size={14}/></button>
               </div>
-              <span className="mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold" style={{ background: `color-mix(in oklab, ${typeColors[selectedNode.type]} 15%, transparent)`, color: typeColors[selectedNode.type] }}>
+              <span
+                className="mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                style={{
+                  background: `color-mix(in oklab, ${typeColors[selectedNode.type]} 15%, transparent)`,
+                  color: typeColors[selectedNode.type],
+                }}
+              >
                 Type: {selectedNode.type}
               </span>
 
@@ -174,9 +130,9 @@ function GraphPage() {
                   {selectedRelations.length === 0 && <li className="text-muted-foreground text-xs">No relations</li>}
                   {selectedRelations.map((r, i) => (
                     <li key={i} className="rounded-lg border border-border bg-muted/40 p-2 text-xs font-mono">
-                      <span className="text-semantic font-bold">{r.from === selected ? selectedNode.id : r.from}</span>
-                      {" "}<span className="text-warning">{r.label}</span>{" "}
-                      <span className="text-knowledge">{r.from === selected ? r.to : r.from}</span>
+                      <span className="text-semantic font-bold">{r.from}</span>{" "}
+                      <span className="text-warning">{r.label}</span>{" "}
+                      <span className="text-knowledge">{r.to}</span>
                     </li>
                   ))}
                 </ul>
@@ -185,7 +141,7 @@ function GraphPage() {
               <div className="mt-5">
                 <p className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">RDF Triples</p>
                 <div className="mt-2 rounded-lg bg-navy text-white p-3 font-mono text-[11px] space-y-1 overflow-x-auto">
-                  {selectedRelations.slice(0, 4).map((r, i) => (
+                  {selectedRelations.slice(0, 5).map((r, i) => (
                     <div key={i}>:{r.from.replace(/\s/g, "")} :{r.label} :{r.to.replace(/\s/g, "")} .</div>
                   ))}
                 </div>

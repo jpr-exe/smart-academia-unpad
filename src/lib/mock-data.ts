@@ -145,46 +145,77 @@ export const categories = [
   { name: "Academic Status", short: "Status", count: 6, icon: "ShieldCheck", color: "knowledge" },
 ];
 
-export const sources = [
+export type SourceDoc = {
+  title: string;
+  type: string;
+  coverage: string[];
+  rulesCount: number;
+  updated: string;
+  status: string;
+  url: string;
+  publisher: string;
+};
+
+export const sources: SourceDoc[] = [
   {
-    title: "Pedoman Akademik Fakultas",
-    type: "Academic Handbook",
-    coverage: ["KRS", "Thesis", "Academic Leave", "Exams"],
-    rulesCount: 34,
-    updated: "12 Mar 2025",
-    status: "Active",
-  },
-  {
-    title: "Kalender Akademik",
-    type: "Academic Calendar",
-    coverage: ["KRS deadline", "Exam period", "Payment schedule"],
-    rulesCount: 18,
-    updated: "02 Feb 2025",
-    status: "Active",
-  },
-  {
-    title: "Surat Edaran Pembayaran UKT",
-    type: "Circular Letter",
-    coverage: ["UKT payment", "Late payment", "KRS access"],
-    rulesCount: 12,
-    updated: "18 Jan 2025",
-    status: "Active",
-  },
-  {
-    title: "FAQ Layanan Akademik",
-    type: "FAQ",
-    coverage: ["Legalization", "Transcripts", "Administration"],
-    rulesCount: 20,
-    updated: "05 Apr 2025",
-    status: "Active",
-  },
-  {
-    title: "Panduan Beasiswa",
+    title: "Pedoman Penyusunan dan Penulisan Tesis Unpad 2025",
     type: "Guide Document",
-    coverage: ["Scholarship requirements", "Documents"],
-    rulesCount: 10,
-    updated: "20 Feb 2025",
-    status: "Active",
+    coverage: ["Tesis", "Pembimbing", "Sidang", "Persyaratan akademik"],
+    rulesCount: 34,
+    updated: "Mar 2025",
+    status: "Berlaku",
+    url: "https://pasca.unpad.ac.id/wp-content/uploads/2026/03/PEDOMAN-TESIS-UNPAD-2026.pdf",
+    publisher: "Sekolah Pascasarjana Unpad",
+  },
+  {
+    title: "Kalender Kegiatan Akademik Unpad 2024/2025",
+    type: "Academic Calendar",
+    coverage: ["KRS", "Perkuliahan", "UAS/UTS", "Pembayaran UKT"],
+    rulesCount: 18,
+    updated: "2024",
+    status: "Berlaku",
+    url: "https://www.unpad.ac.id/pengumuman/kalender-kegiatan-akademik-unpad-tahun-akademik-2024-2025/",
+    publisher: "Universitas Padjadjaran",
+  },
+  {
+    title: "Kalender Akademik Unpad 2025/2026",
+    type: "Academic Calendar",
+    coverage: ["Semester Ganjil", "Semester Genap", "Wisuda"],
+    rulesCount: 18,
+    updated: "Jun 2025",
+    status: "Berlaku",
+    url: "https://www.unpad.ac.id/pengumuman/kalender-kegiatan-akademik-universitas-padjadjaran-tahun-akademik-2025-2026/",
+    publisher: "Universitas Padjadjaran",
+  },
+  {
+    title: "Pedoman Akademik FISIP Unpad",
+    type: "Academic Handbook",
+    coverage: ["Kurikulum", "Skripsi", "Cuti", "Ujian"],
+    rulesCount: 30,
+    updated: "2013/2014",
+    status: "Berlaku",
+    url: "https://www.unpad.ac.id/wp-content/uploads/2012/07/FISIP.pdf",
+    publisher: "FISIP Unpad",
+  },
+  {
+    title: "Pedoman Penyelenggaraan Pendidikan FMIPA Unpad",
+    type: "Academic Handbook",
+    coverage: ["KRS", "Mata kuliah", "Sidang", "Persyaratan kelulusan"],
+    rulesCount: 26,
+    updated: "2013/2014",
+    status: "Berlaku",
+    url: "https://www.unpad.ac.id/wp-content/uploads/2012/07/FMIPA.pdf",
+    publisher: "FMIPA Unpad",
+  },
+  {
+    title: "Pedoman Akademik Fakultas Ilmu Budaya Unpad",
+    type: "Academic Handbook",
+    coverage: ["Pendidikan", "KRS", "Tugas Akhir"],
+    rulesCount: 22,
+    updated: "2013/2014",
+    status: "Berlaku",
+    url: "https://www.unpad.ac.id/wp-content/uploads/2012/07/FIB.pdf",
+    publisher: "FIB Unpad",
   },
 ];
 
@@ -246,39 +277,64 @@ export const recentQuestions = [
 ];
 
 export const graphNodes = [
-  { id: "Mahasiswa", type: "User", x: 50, y: 50 },
-  { id: "KRS", type: "Rule", x: 25, y: 25 },
-  { id: "Pembayaran UKT", type: "Rule", x: 15, y: 55 },
-  { id: "Cuti Akademik", type: "Rule", x: 30, y: 80 },
-  { id: "Skripsi", type: "Rule", x: 70, y: 25 },
-  { id: "Sidang Skripsi", type: "Rule", x: 85, y: 50 },
-  { id: "Ujian Susulan", type: "Rule", x: 75, y: 80 },
-  { id: "Legalisir Ijazah", type: "Rule", x: 55, y: 90 },
-  { id: "Bagian Akademik", type: "Unit", x: 8, y: 35 },
-  { id: "Bagian Keuangan", type: "Unit", x: 8, y: 75 },
-  { id: "Dosen Wali", type: "Unit", x: 45, y: 15 },
-  { id: "Pedoman Akademik", type: "Source", x: 92, y: 20 },
-  { id: "Kalender Akademik", type: "Source", x: 92, y: 80 },
-  { id: "Surat Edaran", type: "Source", x: 50, y: 70 },
+  // Center
+  { id: "Mahasiswa", type: "User" as const, x: 50, y: 50 },
+  // Rules (orbit ring)
+  { id: "KRS", type: "Rule" as const, x: 0, y: 0 },
+  { id: "Pembayaran UKT", type: "Rule" as const, x: 0, y: 0 },
+  { id: "Cuti Akademik", type: "Rule" as const, x: 0, y: 0 },
+  { id: "Skripsi", type: "Rule" as const, x: 0, y: 0 },
+  { id: "Sidang Skripsi", type: "Rule" as const, x: 0, y: 0 },
+  { id: "Ujian Susulan", type: "Rule" as const, x: 0, y: 0 },
+  { id: "Legalisir Ijazah", type: "Rule" as const, x: 0, y: 0 },
+  { id: "Beasiswa", type: "Rule" as const, x: 0, y: 0 },
+  // Units
+  { id: "Bagian Akademik", type: "Unit" as const, x: 0, y: 0 },
+  { id: "Bagian Keuangan", type: "Unit" as const, x: 0, y: 0 },
+  { id: "Dosen Wali", type: "Unit" as const, x: 0, y: 0 },
+  { id: "Program Studi", type: "Unit" as const, x: 0, y: 0 },
+  { id: "Bagian Kemahasiswaan", type: "Unit" as const, x: 0, y: 0 },
+  // Sources
+  { id: "Pedoman Akademik", type: "Source" as const, x: 0, y: 0 },
+  { id: "Kalender Akademik", type: "Source" as const, x: 0, y: 0 },
+  { id: "Surat Edaran UKT", type: "Source" as const, x: 0, y: 0 },
+  { id: "Pedoman Tesis", type: "Source" as const, x: 0, y: 0 },
+  { id: "Panduan Beasiswa", type: "Source" as const, x: 0, y: 0 },
 ];
 
+// Symmetric pattern: every Rule has exactly ONE Unit (handledBy) and ONE Source (basedOnSource),
+// and connects back to the User (asksAbout). This yields a clean radial structure.
 export const graphEdges: Array<{ from: string; to: string; label: string }> = [
+  // User -> all rules
   { from: "Mahasiswa", to: "KRS", label: "asksAbout" },
-  { from: "Mahasiswa", to: "Skripsi", label: "asksAbout" },
+  { from: "Mahasiswa", to: "Pembayaran UKT", label: "asksAbout" },
   { from: "Mahasiswa", to: "Cuti Akademik", label: "asksAbout" },
-  { from: "KRS", to: "Pembayaran UKT", label: "requires" },
+  { from: "Mahasiswa", to: "Skripsi", label: "asksAbout" },
+  { from: "Mahasiswa", to: "Sidang Skripsi", label: "asksAbout" },
+  { from: "Mahasiswa", to: "Ujian Susulan", label: "asksAbout" },
+  { from: "Mahasiswa", to: "Legalisir Ijazah", label: "asksAbout" },
+  { from: "Mahasiswa", to: "Beasiswa", label: "asksAbout" },
+  // Rule -> Unit (handledBy)
   { from: "KRS", to: "Bagian Akademik", label: "handledBy" },
-  { from: "KRS", to: "Kalender Akademik", label: "basedOnSource" },
   { from: "Pembayaran UKT", to: "Bagian Keuangan", label: "handledBy" },
-  { from: "Pembayaran UKT", to: "Surat Edaran", label: "basedOnSource" },
-  { from: "Cuti Akademik", to: "Dosen Wali", label: "requires" },
-  { from: "Cuti Akademik", to: "Bagian Akademik", label: "handledBy" },
-  { from: "Cuti Akademik", to: "Pedoman Akademik", label: "basedOnSource" },
-  { from: "Skripsi", to: "Pedoman Akademik", label: "basedOnSource" },
-  { from: "Skripsi", to: "Sidang Skripsi", label: "leadsTo" },
-  { from: "Sidang Skripsi", to: "Pedoman Akademik", label: "basedOnSource" },
-  { from: "Ujian Susulan", to: "Pedoman Akademik", label: "basedOnSource" },
+  { from: "Cuti Akademik", to: "Dosen Wali", label: "handledBy" },
+  { from: "Skripsi", to: "Program Studi", label: "handledBy" },
+  { from: "Sidang Skripsi", to: "Program Studi", label: "handledBy" },
+  { from: "Ujian Susulan", to: "Program Studi", label: "handledBy" },
   { from: "Legalisir Ijazah", to: "Bagian Akademik", label: "handledBy" },
+  { from: "Beasiswa", to: "Bagian Kemahasiswaan", label: "handledBy" },
+  // Rule -> Source (basedOnSource)
+  { from: "KRS", to: "Kalender Akademik", label: "basedOnSource" },
+  { from: "Pembayaran UKT", to: "Surat Edaran UKT", label: "basedOnSource" },
+  { from: "Cuti Akademik", to: "Pedoman Akademik", label: "basedOnSource" },
+  { from: "Skripsi", to: "Pedoman Tesis", label: "basedOnSource" },
+  { from: "Sidang Skripsi", to: "Pedoman Tesis", label: "basedOnSource" },
+  { from: "Ujian Susulan", to: "Pedoman Akademik", label: "basedOnSource" },
+  { from: "Legalisir Ijazah", to: "Pedoman Akademik", label: "basedOnSource" },
+  { from: "Beasiswa", to: "Panduan Beasiswa", label: "basedOnSource" },
+  // Rule -> Rule (prerequisite / leadsTo)
+  { from: "KRS", to: "Pembayaran UKT", label: "requires" },
+  { from: "Skripsi", to: "Sidang Skripsi", label: "leadsTo" },
 ];
 
 export const sparqlTemplates = [
