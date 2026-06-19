@@ -1,0 +1,20 @@
+# Software dan Runtime Requirements
+bun>=1.0.0
+node>=18.0.0
+
+# Library dan framework utama (npm/bun packages)
+react>=19.2.0
+react-dom>=19.2.0
+@tanstack/react-start>=1.167.50
+@tanstack/react-router>=1.168.25
+@tanstack/react-query>=5.83.0
+typescript>=5.8.3
+tailwindcss>=4.2.1
+framer-motion>=12.40.0
+lucide-react>=0.575.0
+zod>=3.24.2
+d3-force>=3.0.0
+recharts>=2.15.4
+eslint>=9.32.0
+prettier>=3.7.3
+vite>=8.0.16
