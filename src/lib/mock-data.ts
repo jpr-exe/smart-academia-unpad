@@ -277,39 +277,64 @@ export const recentQuestions = [
 ];
 
 export const graphNodes = [
-  { id: "Mahasiswa", type: "User", x: 50, y: 50 },
-  { id: "KRS", type: "Rule", x: 25, y: 25 },
-  { id: "Pembayaran UKT", type: "Rule", x: 15, y: 55 },
-  { id: "Cuti Akademik", type: "Rule", x: 30, y: 80 },
-  { id: "Skripsi", type: "Rule", x: 70, y: 25 },
-  { id: "Sidang Skripsi", type: "Rule", x: 85, y: 50 },
-  { id: "Ujian Susulan", type: "Rule", x: 75, y: 80 },
-  { id: "Legalisir Ijazah", type: "Rule", x: 55, y: 90 },
-  { id: "Bagian Akademik", type: "Unit", x: 8, y: 35 },
-  { id: "Bagian Keuangan", type: "Unit", x: 8, y: 75 },
-  { id: "Dosen Wali", type: "Unit", x: 45, y: 15 },
-  { id: "Pedoman Akademik", type: "Source", x: 92, y: 20 },
-  { id: "Kalender Akademik", type: "Source", x: 92, y: 80 },
-  { id: "Surat Edaran", type: "Source", x: 50, y: 70 },
+  // Center
+  { id: "Mahasiswa", type: "User" as const, x: 50, y: 50 },
+  // Rules (orbit ring)
+  { id: "KRS", type: "Rule" as const, x: 0, y: 0 },
+  { id: "Pembayaran UKT", type: "Rule" as const, x: 0, y: 0 },
+  { id: "Cuti Akademik", type: "Rule" as const, x: 0, y: 0 },
+  { id: "Skripsi", type: "Rule" as const, x: 0, y: 0 },
+  { id: "Sidang Skripsi", type: "Rule" as const, x: 0, y: 0 },
+  { id: "Ujian Susulan", type: "Rule" as const, x: 0, y: 0 },
+  { id: "Legalisir Ijazah", type: "Rule" as const, x: 0, y: 0 },
+  { id: "Beasiswa", type: "Rule" as const, x: 0, y: 0 },
+  // Units
+  { id: "Bagian Akademik", type: "Unit" as const, x: 0, y: 0 },
+  { id: "Bagian Keuangan", type: "Unit" as const, x: 0, y: 0 },
+  { id: "Dosen Wali", type: "Unit" as const, x: 0, y: 0 },
+  { id: "Program Studi", type: "Unit" as const, x: 0, y: 0 },
+  { id: "Bagian Kemahasiswaan", type: "Unit" as const, x: 0, y: 0 },
+  // Sources
+  { id: "Pedoman Akademik", type: "Source" as const, x: 0, y: 0 },
+  { id: "Kalender Akademik", type: "Source" as const, x: 0, y: 0 },
+  { id: "Surat Edaran UKT", type: "Source" as const, x: 0, y: 0 },
+  { id: "Pedoman Tesis", type: "Source" as const, x: 0, y: 0 },
+  { id: "Panduan Beasiswa", type: "Source" as const, x: 0, y: 0 },
 ];
 
+// Symmetric pattern: every Rule has exactly ONE Unit (handledBy) and ONE Source (basedOnSource),
+// and connects back to the User (asksAbout). This yields a clean radial structure.
 export const graphEdges: Array<{ from: string; to: string; label: string }> = [
+  // User -> all rules
   { from: "Mahasiswa", to: "KRS", label: "asksAbout" },
-  { from: "Mahasiswa", to: "Skripsi", label: "asksAbout" },
+  { from: "Mahasiswa", to: "Pembayaran UKT", label: "asksAbout" },
   { from: "Mahasiswa", to: "Cuti Akademik", label: "asksAbout" },
-  { from: "KRS", to: "Pembayaran UKT", label: "requires" },
+  { from: "Mahasiswa", to: "Skripsi", label: "asksAbout" },
+  { from: "Mahasiswa", to: "Sidang Skripsi", label: "asksAbout" },
+  { from: "Mahasiswa", to: "Ujian Susulan", label: "asksAbout" },
+  { from: "Mahasiswa", to: "Legalisir Ijazah", label: "asksAbout" },
+  { from: "Mahasiswa", to: "Beasiswa", label: "asksAbout" },
+  // Rule -> Unit (handledBy)
   { from: "KRS", to: "Bagian Akademik", label: "handledBy" },
-  { from: "KRS", to: "Kalender Akademik", label: "basedOnSource" },
   { from: "Pembayaran UKT", to: "Bagian Keuangan", label: "handledBy" },
-  { from: "Pembayaran UKT", to: "Surat Edaran", label: "basedOnSource" },
-  { from: "Cuti Akademik", to: "Dosen Wali", label: "requires" },
-  { from: "Cuti Akademik", to: "Bagian Akademik", label: "handledBy" },
-  { from: "Cuti Akademik", to: "Pedoman Akademik", label: "basedOnSource" },
-  { from: "Skripsi", to: "Pedoman Akademik", label: "basedOnSource" },
-  { from: "Skripsi", to: "Sidang Skripsi", label: "leadsTo" },
-  { from: "Sidang Skripsi", to: "Pedoman Akademik", label: "basedOnSource" },
-  { from: "Ujian Susulan", to: "Pedoman Akademik", label: "basedOnSource" },
+  { from: "Cuti Akademik", to: "Dosen Wali", label: "handledBy" },
+  { from: "Skripsi", to: "Program Studi", label: "handledBy" },
+  { from: "Sidang Skripsi", to: "Program Studi", label: "handledBy" },
+  { from: "Ujian Susulan", to: "Program Studi", label: "handledBy" },
   { from: "Legalisir Ijazah", to: "Bagian Akademik", label: "handledBy" },
+  { from: "Beasiswa", to: "Bagian Kemahasiswaan", label: "handledBy" },
+  // Rule -> Source (basedOnSource)
+  { from: "KRS", to: "Kalender Akademik", label: "basedOnSource" },
+  { from: "Pembayaran UKT", to: "Surat Edaran UKT", label: "basedOnSource" },
+  { from: "Cuti Akademik", to: "Pedoman Akademik", label: "basedOnSource" },
+  { from: "Skripsi", to: "Pedoman Tesis", label: "basedOnSource" },
+  { from: "Sidang Skripsi", to: "Pedoman Tesis", label: "basedOnSource" },
+  { from: "Ujian Susulan", to: "Pedoman Akademik", label: "basedOnSource" },
+  { from: "Legalisir Ijazah", to: "Pedoman Akademik", label: "basedOnSource" },
+  { from: "Beasiswa", to: "Panduan Beasiswa", label: "basedOnSource" },
+  // Rule -> Rule (prerequisite / leadsTo)
+  { from: "KRS", to: "Pembayaran UKT", label: "requires" },
+  { from: "Skripsi", to: "Sidang Skripsi", label: "leadsTo" },
 ];
 
 export const sparqlTemplates = [
