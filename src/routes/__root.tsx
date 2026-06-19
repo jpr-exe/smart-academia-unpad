@@ -56,9 +56,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "AI-assisted Semantic Web system that helps students find academic policy answers from structured knowledge graphs, SPARQL queries, and official sources.",
       },
-      { property: "og:title", content: "Smart Academic Policy Assistant" },
-      { property: "og:description", content: "Jawaban Tepat, Aturan Jelas. Semantic Web academic policy search." },
+      { property: "og:title", content: "Smart Academic Policy Assistant — Jawaban Tepat, Aturan Jelas" },
+      { property: "og:description", content: "An AI-assisted academic policy search system for university students." },
       { property: "og:type", content: "website" },
+      { name: "twitter:title", content: "Smart Academic Policy Assistant — Jawaban Tepat, Aturan Jelas" },
+      { name: "description", content: "An AI-assisted academic policy search system for university students." },
+      { name: "twitter:description", content: "An AI-assisted academic policy search system for university students." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/e38b93db-08ad-4674-a2f8-b2082ac03b29/id-preview-12ec87e9--ded6c490-3ae8-469d-b4b4-43d44a45dcd7.lovable.app-1781831363952.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/e38b93db-08ad-4674-a2f8-b2082ac03b29/id-preview-12ec87e9--ded6c490-3ae8-469d-b4b4-43d44a45dcd7.lovable.app-1781831363952.png" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "stylesheet", href: appCss }],
     scripts: [
